@@ -20,9 +20,12 @@
     /* ═══════════════════════════════════════════
        SELF-HOSTED CAL SANS — VARIABLE FONT, TWO REGISTERS
        Single variable file, exposed as two font-families:
-       'Cal Sans Geo'  — geometric (GEOM axis set), for body / reading
-       'Cal Sans'      — humanist (default GEOM), for titles / display
+       'Cal Sans Geo'  — geometric (GEOM 100, the axis maximum), for body / reading
+       'Cal Sans'      — humanist (GEOM 0, the axis default), for titles / display
        Both share the wght axis 300-700.
+       The GEOM axis is 0–100. Set it on the element: current browsers
+       ignore font-variation-settings inside @font-face, and GEOM 1 is
+       indistinguishable from the humanist default.
        ═══════════════════════════════════════════ */
     @font-face {
       font-family: 'Cal Sans Geo';
@@ -31,7 +34,7 @@
       font-weight: 300 700;
       font-style: normal;
       font-display: swap;
-      font-variation-settings: "GEOM" 1;
+      font-variation-settings: "GEOM" 100;
     }
     @font-face {
       font-family: 'Cal Sans';
@@ -66,7 +69,8 @@
     body {
       background: var(--deep-blue);
       color: var(--primary-text);
-      font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-family: 'Cal Sans Geo', 'Alegreya Sans', sans-serif;
+      font-variation-settings: "GEOM" 100;
       font-size: 22px;
       line-height: 1.7;
       letter-spacing: 0.01em;
@@ -114,7 +118,7 @@
     }
 
     p {
-      font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-family: 'Cal Sans Geo', 'Alegreya Sans', sans-serif;
       font-weight: 300;
       letter-spacing: 0.01em;
       font-size: 22px;
@@ -417,7 +421,7 @@
     }
 
     .zone-bridge p {
-      font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-family: 'Cal Sans Geo', 'Alegreya Sans', sans-serif;
       font-weight: 300;
       font-size: 21px;
       letter-spacing: 0.02em;
@@ -535,6 +539,7 @@
 
     .ms-tag {
       font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-variation-settings: "GEOM" 0;
       font-size: 16px;
       letter-spacing: 0.06em;
       color: var(--dim-text);
@@ -580,7 +585,7 @@
     }
 
     .offer-note {
-      font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-family: 'Cal Sans Geo', 'Alegreya Sans', sans-serif;
       font-size: 16px;
       color: var(--secondary-text);
       line-height: 1.5;
@@ -597,7 +602,7 @@
     }
 
     .outcome-list li {
-      font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-family: 'Cal Sans Geo', 'Alegreya Sans', sans-serif;
       font-size: 20px;
       font-weight: 300;
       color: var(--secondary-text);
@@ -664,6 +669,7 @@
        ═══════════════════════════════════════════ */
     .portal-link {
       font-family: 'Cal Sans', 'Alegreya Sans', sans-serif;
+      font-variation-settings: "GEOM" 0;
       font-size: 21px;
       letter-spacing: 0.15em;
       color: var(--turquoise);
