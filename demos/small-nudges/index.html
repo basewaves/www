@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Small Nudges, Right Moment — BASEWAVES</title>
+  <meta name="description" content="Physics demonstration of chaos control on a logistic map and the Hénon map. A simplified model, not a measurement of a person.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath d='M2 8h12M8 2v12' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Draft physics demonstration. Intentionally not linked from site navigation. -->
+  <article class="sheet">
+    <header class="mast">
+      <span class="brand">BASEWAVES</span>
+      <span class="draft">Draft</span>
+    </header>
+
+    <h1>Small Nudges, Right Moment</h1>
+    <p class="demo-header" id="demoHeader">Physics demonstration: chaos control (1-D OGY-type method)</p>
+    <p class="sublabel" id="subLabel">OGY-type control, 1-D version</p>
+
+    <p class="guardrail">Simplified model. A mathematical map, not a measurement of a person.</p>
+
+    <div class="zones">
+      <p>This is a physics demonstration. A chaotic system jumps around with no obvious pattern. Switch on control, and small nudges, applied at the right moments, guide it onto a repeating orbit. Physicists showed this in the 1990s.</p>
+      <p class="analogy-divider"><span>Below: analogy, a way of thinking, not a finding.</span></p>
+      <p>It's a striking picture, and it's also a picture: what it suggests about timing our own small adjustments is an analogy, not a finding.</p>
+    </div>
+
+    <div class="stage">
+      <figure class="figure" id="figure">
+        <div class="figure-head">
+          <figcaption id="caption">Time series of x<sub>n</sub> against iteration n. Gray band: within 0.01 of the target orbit.</figcaption>
+          <div class="state-wrap">
+            <span class="state-k">State</span>
+            <span class="pill off" id="statePill" data-state="irregular" aria-live="polite">Irregular</span>
+          </div>
+        </div>
+        <canvas id="plot" class="plot" width="640" height="268" role="img" aria-label="Logistic map time series"></canvas>
+        <p class="nudge-key" id="nudgeKey"><i aria-hidden="true"></i>Small nudge</p>
+        <div class="stats" id="stats"></div>
+      </figure>
+
+      <aside class="panel">
+        <h2 class="panel-title">Controls</h2>
+        <div class="group" role="group" aria-label="View">
+          <div class="group-label">View</div>
+          <button type="button" class="choice" id="viewLogistic" aria-pressed="true">1-D Logistic map</button>
+          <button type="button" class="choice" id="viewHenon" aria-pressed="false">2-D Hénon map</button>
+        </div>
+        <div class="group" role="group" aria-label="Control">
+          <div class="group-label">Control</div>
+          <button type="button" class="choice" id="controlOff" aria-pressed="false">Control off</button>
+          <button type="button" class="choice" id="controlOn" aria-pressed="true">Control on</button>
+        </div>
+        <div class="group" role="group" aria-label="Target orbit">
+          <div class="group-label">Target orbit</div>
+          <button type="button" class="choice" id="period1" aria-pressed="true">Period 1</button>
+          <button type="button" class="choice" id="period2" aria-pressed="false">Period 2</button>
+        </div>
+        <div class="group playback" role="group" aria-label="Playback">
+          <div class="group-label">Playback</div>
+          <button type="button" class="choice" id="btnRun" aria-pressed="true">Run</button>
+          <button type="button" class="choice" id="btnPause" aria-pressed="false">Pause</button>
+          <button type="button" class="choice" id="btnReset">Reset</button>
+        </div>
+        <p class="orbit-note" id="orbitNote" hidden>For the logistic map only.</p>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <div>Simplified model.</div>
+      <div class="mid">Not a behavioral or clinical method.</div>
+      <div class="end" id="footStart">Start x<sub>0</sub> = 0.2</div>
+    </footer>
+  </article>
+  <noscript><p class="noscript">This demonstration needs JavaScript to run the map.</p></noscript>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
