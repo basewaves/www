@@ -1,6 +1,8 @@
 /* Small Nudges model.
    1-D logistic map, OGY-type control, and the 2-D Hénon map from Ott,
-   Grebogi & Yorke 1990. Deterministic. No network, no randomness. */
+   Grebogi & Yorke 1990. Deterministic. No network, no randomness.
+   logisticPortrait classifies the attracting orbit at a chosen r for the
+   Muscle Phases analogy. It does not alter the r = 3.8 control law. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -124,6 +126,47 @@
     return pts;
   }
 
+  /* Smallest period ≤ 16 of the orbit reached from x = 0.2.
+     Period 0: no repeat found (treated as chaotic for the picture). */
+  function logisticPortrait(r, transient, count, tol) {
+    var steps = transient == null ? 8000 : transient;
+    var n = count == null ? 64 : count;
+    var eps = tol == null ? 2e-4 : tol;
+    var x = 0.2;
+    var i;
+    for (i = 0; i < steps; i++) {
+      x = logisticStep(x, r);
+      if (!isFinite(x)) return { period: 0, kind: "diverged", pts: [] };
+    }
+    var pts = new Array(n);
+    for (i = 0; i < n; i++) {
+      x = logisticStep(x, r);
+      pts[i] = x;
+    }
+    var p;
+    var k;
+    for (p = 1; p <= 16; p++) {
+      var ok = true;
+      for (k = 0; k + p < n; k++) {
+        if (Math.abs(pts[k] - pts[k + p]) > eps) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      if (p > 1) {
+        var span = 0;
+        for (k = 1; k < p; k++) {
+          var d = Math.abs(pts[k] - pts[0]);
+          if (d > span) span = d;
+        }
+        if (span <= eps) continue;
+      }
+      return { period: p, kind: "period", pts: pts };
+    }
+    return { period: 0, kind: "chaos", pts: pts };
+  }
+
   var start = henonInitial();
   var eU = unit(LAMBDA_U, 1);
   var eS = unit(LAMBDA_S, 1);
@@ -155,6 +198,14 @@
     logisticStep: logisticStep,
     henonNudge: henonNudge,
     henonStep: henonStep,
-    henonAttractor: henonAttractor
+    henonAttractor: henonAttractor,
+    logisticPortrait: logisticPortrait,
+    muscle: {
+      rMin: 2.5,
+      rMax: 3.99,
+      zoomMin: 3.82,
+      zoomMax: 3.86,
+      presets: { 1: 2.8, 2: 3.2, 3: 3.832 }
+    }
   };
 });
