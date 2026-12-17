@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
   <title>Small Nudges, Right Moment — BASEWAVES</title>
-  <meta name="description" content="Physics demonstration of chaos control on a logistic map and the Hénon map. A simplified model, not a measurement of a person.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath d='M2 8h12M8 2v12' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E">
+  <meta name="description" content="Physics demonstration of chaos control on a logistic map and the Hénon map, plus an analogy that pictures logistic periods as muscle phases. A simplified model, not a measurement of a person.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M2 8h12M8 2v12' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,16 +23,42 @@
 
     <p class="guardrail">Simplified model. A mathematical map, not a measurement of a person.</p>
 
+    <section class="researcher" id="researcher" aria-labelledby="researcherHeading">
+      <h2 id="researcherHeading">Researcher</h2>
+      <p class="analogy-lead" id="analogyLead"><strong>Analogy.</strong> Mapping these periods onto muscle is a picture of rhythm, not a physiological equation. Period 3 sits inside the chaotic region of the logistic map and is not a stable rhythm.</p>
+      <ul class="analogy-map">
+        <li><span>Period 1</span> Isometric hold</li>
+        <li><span>Period 2</span> Concentric–eccentric reversal</li>
+        <li><span>Period 3</span> Stretch-shortening cycle (SSC)</li>
+      </ul>
+      <details class="evidence" id="evidence" open>
+        <summary>
+          <svg class="mark" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+            <path class="mark-vert" d="M5 0.5 V9.5" fill="none" stroke="currentColor" stroke-width="1"/>
+            <path d="M0.5 5 H9.5" fill="none" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          Peer-reviewed findings
+        </summary>
+        <div class="evidence-body">
+          <p><strong>Force and energy cost.</strong> Eccentric (lengthening) contractions produce the highest force (~1.0–1.5× peak isometric) for the lowest oxygen cost and the lowest muscle EMG per unit force (Tomalka 2023; Herzog 2018; Abbott et al. 1952; Bigland-Ritchie &amp; Woods 1976). Concentric (shortening) contractions cost the most energy. Sustained isometric holds restrict blood flow and drop tissue oxygenation to ~22% (McNeil et al. 2015).</p>
+          <p><strong>Brain topography.</strong> EEG shows eccentric contractions trigger larger and earlier cortical movement-related potentials (MRCP) despite lower muscle EMG (Fang et al. 2001, 2004). fMRI shows a distinct network across primary motor cortex (M1), pre-SMA, prefrontal and parietal areas, and the cerebellum (Kwon &amp; Park 2011; Yao et al. 2014, 2016).</p>
+          <p><strong>Corticospinal and spinal excitability.</strong> Corticospinal (TMS MEP/M) and spinal H-reflex excitability drop during eccentric work due to spinal presynaptic and recurrent inhibition (Doguet et al. 2017; Duclay &amp; Martin 2005; Papitsa et al. 2022; Duchateau &amp; Baudry 2014; Duchateau &amp; Enoka 2016).</p>
+          <p><strong>Stretch-shortening cycle.</strong> Active stretch followed by shortening boosts force and work via preactivation, elastic recoil, and non-cross-bridge mechanics (Komi 2000; Tomalka et al. 2020; Seiberl et al. 2021).</p>
+          <p class="honesty"><strong>Honesty check.</strong> The Haken–Kelso–Bunz model (HKB, 1985), Jantzen, Steinberg &amp; Kelso (2009), and Stergiou &amp; Decker (2011) back nonlinear dynamics for rhythmic coordination and brain activity. No study shows that muscles follow the 1-D logistic equation. This mapping is a visual and conceptual analogy.</p>
+        </div>
+      </details>
+    </section>
+
     <div class="zones">
       <p>This is a physics demonstration. A chaotic system jumps around with no obvious pattern. Switch on control, and small nudges, applied at the right moments, guide it onto a repeating orbit. Physicists showed this in the 1990s.</p>
       <p class="analogy-divider"><span>Below: analogy, a way of thinking, not a finding.</span></p>
-      <p>It's a striking picture, and it's also a picture: what it suggests about timing our own small adjustments is an analogy, not a finding.</p>
+      <p>It's a striking picture, and it's also a picture: what it suggests about timing our own small adjustments is an analogy, not a finding. Muscle Phases draws the mapping in the Researcher section on this same map.</p>
     </div>
 
     <div class="stage">
       <figure class="figure" id="figure">
         <div class="figure-head">
-          <figcaption id="caption">Time series of x<sub>n</sub> against iteration n. Gray band: within 0.01 of the target orbit.</figcaption>
+          <figcaption id="caption">Time series of x<sub>n</sub> against iteration n. Light band: within 0.01 of the target orbit.</figcaption>
           <div class="state-wrap">
             <span class="state-k">State</span>
             <span class="pill off" id="statePill" data-state="irregular" aria-live="polite">Irregular</span>
@@ -39,6 +66,29 @@
         </div>
         <canvas id="plot" class="plot" width="640" height="268" role="img" aria-label="Logistic map time series"></canvas>
         <p class="nudge-key" id="nudgeKey"><i aria-hidden="true"></i>Small nudge</p>
+        <div class="ramp" id="phaseRamp" hidden>
+          <p class="ramp-label" id="rampLabel">Color ramp</p>
+          <div class="ramp-bar" aria-hidden="true">
+            <div class="ramp-seg" data-seg="1"><i class="c1"></i></div>
+            <div class="ramp-seg" data-seg="2"><i class="c2a"></i><i class="c2b"></i></div>
+            <div class="ramp-seg" data-seg="3"><i class="c3a"></i><i class="c3b"></i><i class="c3c"></i></div>
+          </div>
+          <div class="ramp-items" role="group" aria-labelledby="rampLabel">
+            <button type="button" class="ramp-item" id="ramp1" aria-pressed="false">
+              <span class="ramp-k">Period 1 · Isometric hold</span>
+              <span class="ramp-v">Steady state: constant length, steady force. Sustained holds restrict blood flow and drop tissue oxygenation.</span>
+            </button>
+            <button type="button" class="ramp-item" id="ramp2" aria-pressed="false">
+              <span class="ramp-k">Period 2 · Concentric–eccentric reversal</span>
+              <span class="ramp-v">Two-state alternation: repeated lift and lower.</span>
+            </button>
+            <button type="button" class="ramp-item" id="ramp3" aria-pressed="false">
+              <span class="ramp-k">Period 3 · Stretch-shortening cycle (SSC)</span>
+              <span class="ramp-v">Three-part sequence: eccentric stretch, brief transition (amortization), concentric shortening. Inside the chaotic region. Not a stable rhythm.</span>
+            </button>
+          </div>
+          <p class="ramp-note">Bifurcation branches use one color per picture. A settled time series steps through that picture’s swatches in iteration order: for Period 3, stretch, then transition, then shortening. Colors name the picture only. They are not measured force, length, or EMG.</p>
+        </div>
         <div class="stats" id="stats"></div>
       </figure>
 
@@ -48,16 +98,40 @@
           <div class="group-label">View</div>
           <button type="button" class="choice" id="viewLogistic" aria-pressed="true">1-D Logistic map</button>
           <button type="button" class="choice" id="viewHenon" aria-pressed="false">2-D Hénon map</button>
+          <button type="button" class="choice" id="viewMuscle" aria-pressed="false">Muscle Phases</button>
         </div>
-        <div class="group" role="group" aria-label="Control">
+        <div class="group" id="groupControl" role="group" aria-label="Control">
           <div class="group-label">Control</div>
           <button type="button" class="choice" id="controlOff" aria-pressed="false">Control off</button>
           <button type="button" class="choice" id="controlOn" aria-pressed="true">Control on</button>
         </div>
-        <div class="group" role="group" aria-label="Target orbit">
+        <div class="group" id="groupOrbit" role="group" aria-label="Target orbit">
           <div class="group-label">Target orbit</div>
           <button type="button" class="choice" id="period1" aria-pressed="true">Period 1</button>
           <button type="button" class="choice" id="period2" aria-pressed="false">Period 2</button>
+        </div>
+        <div class="group" id="groupPhase" role="group" aria-label="Picture" hidden>
+          <div class="group-label">Picture</div>
+          <button type="button" class="choice" id="phase1" aria-pressed="false">
+            <span class="choice-k">Period 1</span>
+            <span class="choice-s">Isometric hold</span>
+          </button>
+          <button type="button" class="choice" id="phase2" aria-pressed="false">
+            <span class="choice-k">Period 2</span>
+            <span class="choice-s">Concentric–eccentric reversal</span>
+          </button>
+          <button type="button" class="choice" id="phase3" aria-pressed="false">
+            <span class="choice-k">Period 3</span>
+            <span class="choice-s">Stretch-shortening cycle</span>
+          </button>
+          <div class="slider-block">
+            <div class="slider-top">
+              <label for="rSlider">Parameter r</label>
+              <span id="rReadout">2.800</span>
+            </div>
+            <input id="rSlider" type="range" min="2.5" max="3.99" step="0.001" value="2.8" aria-describedby="sliderHint">
+            <p class="slider-hint" id="sliderHint">Uncontrolled map. The Logistic tab is r = 3.8 with nudges. Period 3 is a narrow window near r = 3.83. Drag, or click either diagram.</p>
+          </div>
         </div>
         <div class="group playback" role="group" aria-label="Playback">
           <div class="group-label">Playback</div>

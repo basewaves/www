@@ -1,4 +1,5 @@
-/* Small Nudges, Right Moment. Canvas, controls, 20 iterations per second. */
+/* Small Nudges, Right Moment. Canvas, controls, 20 iterations per second.
+   Muscle Phases is an analogy drawn on the uncontrolled logistic map. */
 (function () {
   "use strict";
 
@@ -13,6 +14,7 @@
     control: true,
     period: 1,
     paused: reduceMotion,
+    r: M.muscle.presets[1],
     x: M.logistic.x0,
     y: 0,
     iter: 0,
@@ -24,6 +26,12 @@
   var dirty = true;
   var cloud = null;
   var cloudKey = "";
+  var bifData = null;
+  var bifCache = null;
+  var bifKey = "";
+  var muscleLayout = null;
+  var portraitKey = "";
+  var portraitCache = null;
 
   var demoHeader = document.getElementById("demoHeader");
   var subLabel = document.getElementById("subLabel");
@@ -31,22 +39,60 @@
   var figure = document.getElementById("figure");
   var plot = document.getElementById("plot");
   var nudgeKey = document.getElementById("nudgeKey");
+  var phaseRamp = document.getElementById("phaseRamp");
   var stats = document.getElementById("stats");
   var statePill = document.getElementById("statePill");
   var orbitNote = document.getElementById("orbitNote");
   var footStart = document.getElementById("footStart");
   var viewLogistic = document.getElementById("viewLogistic");
   var viewHenon = document.getElementById("viewHenon");
+  var viewMuscle = document.getElementById("viewMuscle");
+  var groupControl = document.getElementById("groupControl");
+  var groupOrbit = document.getElementById("groupOrbit");
+  var groupPhase = document.getElementById("groupPhase");
   var controlOff = document.getElementById("controlOff");
   var controlOn = document.getElementById("controlOn");
   var period1 = document.getElementById("period1");
   var period2 = document.getElementById("period2");
+  var phase1 = document.getElementById("phase1");
+  var phase2 = document.getElementById("phase2");
+  var phase3 = document.getElementById("phase3");
+  var ramp1 = document.getElementById("ramp1");
+  var ramp2 = document.getElementById("ramp2");
+  var ramp3 = document.getElementById("ramp3");
+  var rSlider = document.getElementById("rSlider");
+  var rReadout = document.getElementById("rReadout");
   var btnRun = document.getElementById("btnRun");
   var btnPause = document.getElementById("btnPause");
   var btnReset = document.getElementById("btnReset");
   var ctx = plot.getContext("2d");
 
   var statNodes = {};
+  var theme = loadTheme();
+
+  function loadTheme() {
+    var s = getComputedStyle(document.documentElement);
+    function v(name, fallback) {
+      var x = s.getPropertyValue(name);
+      x = x ? x.trim() : "";
+      return x || fallback;
+    }
+    return {
+      bg: v("--bg", "#000000"),
+      ink: v("--ink", "#f0f0ec"),
+      strong: v("--ink-strong", "#ffffff"),
+      line: v("--line", "#e4e4de"),
+      band: v("--band", "rgba(240, 240, 236, 0.35)"),
+      dust: v("--dust", "#9a9a94"),
+      chaos: v("--chaos", "#5c5c58"),
+      ramp: [
+        null,
+        [v("--ramp-1", "#ffffff")],
+        [v("--ramp-1", "#ffffff"), v("--ramp-2b", "#8d8d86")],
+        [v("--ramp-1", "#ffffff"), v("--ramp-3b", "#c2c2ba"), v("--ramp-3c", "#8d8d86")]
+      ]
+    };
+  }
 
   function formatX(v) {
     return Number.isFinite(v) ? v.toFixed(6) : "—";
@@ -68,7 +114,25 @@
     return n.toLocaleString("en-US");
   }
 
+  function quantizeR(r) {
+    if (r < M.muscle.rMin) r = M.muscle.rMin;
+    if (r > M.muscle.rMax) r = M.muscle.rMax;
+    return Math.round(r * 1000) / 1000;
+  }
+
+  function currentPortrait() {
+    var key = state.r.toFixed(3);
+    if (portraitKey !== key || !portraitCache) {
+      portraitCache = M.logisticPortrait(state.r);
+      portraitKey = key;
+    }
+    return portraitCache;
+  }
+
   function measure() {
+    if (state.view === "muscle") {
+      return { dr: 0, p: 0, applied: false, dist: 0 };
+    }
     if (state.view === "logistic") {
       var targets = M.logisticTargets(state.period);
       if (!state.control) {
@@ -116,12 +180,12 @@
 
   function reset() {
     acc = 0;
-    if (state.view === "logistic") {
-      state.x = M.logistic.x0;
-      state.y = 0;
-    } else {
+    if (state.view === "henon") {
       state.x = M.henon.x0;
       state.y = M.henon.y0;
+    } else {
+      state.x = M.logistic.x0;
+      state.y = 0;
     }
     state.iter = 0;
     state.hist = [];
@@ -139,7 +203,7 @@
         return;
       }
       state.x = next;
-    } else {
+    } else if (state.view === "henon") {
       var stepped = M.henonStep(state.x, state.y, cur.applied ? cur.p : 0);
       if (!Number.isFinite(stepped[0]) || !Number.isFinite(stepped[1])) {
         reset();
@@ -147,6 +211,13 @@
       }
       state.x = stepped[0];
       state.y = stepped[1];
+    } else {
+      var steppedM = M.logisticStep(state.x, state.r);
+      if (!Number.isFinite(steppedM)) {
+        reset();
+        return;
+      }
+      state.x = steppedM;
     }
     state.iter += 1;
     pushCurrent();
@@ -161,6 +232,47 @@
     return true;
   }
 
+  function liveSettled(period) {
+    if (!(period >= 1)) return false;
+    var hist = state.hist;
+    if (hist.length < period * 4) return false;
+    var tol = 1e-3;
+    for (var i = hist.length - period * 2; i < hist.length; i++) {
+      if (Math.abs(hist[i].x - hist[i - period].x) > tol) return false;
+    }
+    return true;
+  }
+
+  function attractorLabel(period) {
+    if (period >= 1) return "Period " + period;
+    return "Chaotic";
+  }
+
+  function pillLabel(period, settled) {
+    if (!(period >= 1)) return "Irregular";
+    if (!settled) return "Settling";
+    if (period === 1) return "Hold picture";
+    if (period === 2) return "Reversal picture";
+    if (period === 3) return "SSC picture";
+    return "Period " + period;
+  }
+
+  function muscleSentence(period) {
+    if (period === 1) {
+      return "One repeating value. Picture of an isometric hold: constant length, steady force.";
+    }
+    if (period === 2) {
+      return "Two alternating values. Picture of a concentric–eccentric reversal: repeated lift and lower.";
+    }
+    if (period === 3) {
+      return "Three repeating values, inside the chaotic region. Picture of a stretch-shortening cycle: eccentric stretch, brief transition, concentric shortening. Not a stable rhythm.";
+    }
+    if (period > 3) {
+      return "Repeats every " + period + " steps. This period is outside the three-picture analogy.";
+    }
+    return "Irregular motion in the chaotic region. The logistic demonstration uses r = 3.8, in this region. Period 3 is not a stable rhythm here; the three-step picture is confined to a narrow window.";
+  }
+
   function renderStatSkeleton() {
     var cols;
     if (state.view === "henon") {
@@ -169,6 +281,13 @@
         ["y<sub>n</sub>", "y"],
         ["p<sub>n</sub>", "p"],
         ["Distance to z<sub>F</sub>", "dist"],
+        ["Iteration", "iter"]
+      ];
+    } else if (state.view === "muscle") {
+      cols = [
+        ["r", "r"],
+        ["x<sub>n</sub>", "x"],
+        ["Attractor", "attr"],
         ["Iteration", "iter"]
       ];
     } else {
@@ -197,37 +316,103 @@
     }
   }
 
+  function setPressed(node, on) {
+    node.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
   function syncChrome() {
     var logistic = state.view === "logistic";
-    viewLogistic.setAttribute("aria-pressed", logistic ? "true" : "false");
-    viewHenon.setAttribute("aria-pressed", logistic ? "false" : "true");
-    controlOff.setAttribute("aria-pressed", state.control ? "false" : "true");
-    controlOn.setAttribute("aria-pressed", state.control ? "true" : "false");
-    period1.setAttribute("aria-pressed", state.period === 1 ? "true" : "false");
-    period2.setAttribute("aria-pressed", state.period === 2 ? "true" : "false");
+    var henon = state.view === "henon";
+    var muscle = state.view === "muscle";
+    setPressed(viewLogistic, logistic);
+    setPressed(viewHenon, henon);
+    setPressed(viewMuscle, muscle);
+    setPressed(controlOff, !state.control);
+    setPressed(controlOn, state.control);
+    setPressed(period1, state.period === 1);
+    setPressed(period2, state.period === 2);
     period1.disabled = !logistic;
     period2.disabled = !logistic;
-    btnRun.setAttribute("aria-pressed", state.paused ? "false" : "true");
-    btnPause.setAttribute("aria-pressed", state.paused ? "true" : "false");
-    orbitNote.hidden = logistic;
-    figure.classList.toggle("is-henon", !logistic);
+    groupControl.hidden = muscle;
+    groupOrbit.hidden = muscle;
+    groupPhase.hidden = !muscle;
+    setPressed(btnRun, !state.paused);
+    setPressed(btnPause, state.paused);
+    orbitNote.hidden = !henon;
+    figure.classList.toggle("is-henon", henon);
+    figure.classList.toggle("is-muscle", muscle);
     nudgeKey.hidden = !logistic;
-    subLabel.hidden = !logistic;
+    phaseRamp.hidden = !muscle;
+    plot.style.cursor = "";
     if (logistic) {
       demoHeader.textContent = "Physics demonstration: chaos control (1-D OGY-type method)";
-      caption.innerHTML = "Time series of x<sub>n</sub> against iteration n. Gray band: within 0.01 of the target orbit.";
+      subLabel.hidden = false;
+      subLabel.textContent = "OGY-type control, 1-D version";
+      caption.innerHTML = "Time series of x<sub>n</sub> against iteration n. Light band: within 0.01 of the target orbit.";
       footStart.innerHTML = "Start x<sub>0</sub> = 0.2";
-    } else {
+    } else if (henon) {
       demoHeader.textContent = "Physics demonstration: chaos control (2-D OGY method, Hénon map)";
+      subLabel.hidden = true;
       caption.innerHTML = "Phase portrait, x<sub>n</sub> against y<sub>n</sub>. Gray points: the Hénon attractor. Circle: saddle z<sub>F</sub>. Solid segment: unstable direction. Dashed segment: stable direction.";
       footStart.innerHTML = "Start x<sub>0</sub>, y<sub>0</sub> = " + formatX(M.henon.x0) + ", " + formatX(M.henon.y0);
+    } else {
+      demoHeader.textContent = "A picture of rhythm. Logistic periods as a muscle-phase analogy.";
+      subLabel.hidden = false;
+      subLabel.textContent = "Period 3 sits inside the chaotic region. Not a stable rhythm.";
+      applyMuscleChrome();
+      footStart.innerHTML = "Uncontrolled · start x<sub>0</sub> = 0.2";
     }
     renderStatSkeleton();
     dirty = true;
   }
 
+  function applyMuscleChrome() {
+    var portrait = currentPortrait();
+    var sentence = muscleSentence(portrait.period);
+    caption.innerHTML = "Top: bifurcation diagram, x against r. Middle: the same diagram magnified on r = 3.82–3.86, the period-3 window inside chaos. Bottom: time series of x<sub>n</sub> at r = " + state.r.toFixed(3) + ". " + sentence;
+    rSlider.value = String(state.r);
+    rReadout.textContent = state.r.toFixed(3);
+    var p = portrait.period;
+    setPressed(phase1, p === 1);
+    setPressed(phase2, p === 2);
+    setPressed(phase3, p === 3);
+    setPressed(ramp1, p === 1);
+    setPressed(ramp2, p === 2);
+    setPressed(ramp3, p === 3);
+    var segs = phaseRamp.querySelectorAll(".ramp-seg");
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].classList.toggle("is-on", String(p) === segs[i].getAttribute("data-seg"));
+    }
+  }
+
   function updateReadout() {
     var last = state.hist[state.hist.length - 1];
+    if (state.view === "muscle") {
+      var portrait = currentPortrait();
+      var settled = liveSettled(portrait.period);
+      var label = pillLabel(portrait.period, settled);
+      statePill.textContent = label;
+      statePill.className = settled ? "pill on" : "pill off";
+      statePill.dataset.state = settled ? (portrait.period === 1 ? "hold" : portrait.period === 2 ? "reversal" : portrait.period === 3 ? "ssc" : "period") : (portrait.period >= 1 ? "settling" : "irregular");
+      if (statNodes.r) {
+        statNodes.r.textContent = state.r.toFixed(3);
+        statNodes.r.dataset.value = state.r.toFixed(3);
+      }
+      if (statNodes.x) {
+        statNodes.x.textContent = formatX(last.x);
+        statNodes.x.dataset.value = String(last.x);
+      }
+      if (statNodes.attr) {
+        statNodes.attr.textContent = attractorLabel(portrait.period);
+        statNodes.attr.dataset.value = String(portrait.period);
+      }
+      if (statNodes.iter) {
+        statNodes.iter.textContent = formatIter(last.iter);
+        statNodes.iter.dataset.value = String(last.iter);
+      }
+      plot.setAttribute("aria-label", "Muscle phases analogy. r " + state.r.toFixed(3) + ". Attractor " + attractorLabel(portrait.period) + ". State: " + label + ". Iteration " + formatIter(last.iter) + ".");
+      return;
+    }
     var periodic = isPeriodic();
     statePill.textContent = periodic ? "Periodic orbit" : "Irregular";
     statePill.className = periodic ? "pill on" : "pill off";
@@ -290,7 +475,8 @@
     var n = view.length;
 
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, w, h);
     ctx.fillRect(plotX, plotY, plotW, plotH);
 
     function yOf(v) {
@@ -302,7 +488,7 @@
     }
 
     var targets = M.logisticTargets(state.period);
-    ctx.fillStyle = "#d2d2d2";
+    ctx.fillStyle = theme.band;
     for (var t = 0; t < targets.length; t++) {
       var yTop = yOf(targets[t] + M.logistic.eps);
       var yBot = yOf(targets[t] - M.logistic.eps);
@@ -320,13 +506,13 @@
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = "#000";
+    ctx.strokeStyle = theme.strong;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.stroke();
 
-    ctx.strokeStyle = "#000";
+    ctx.strokeStyle = theme.ink;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (var k = 0; k < n; k++) {
@@ -338,11 +524,11 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.strokeStyle = "#000";
+    ctx.strokeStyle = theme.line;
     ctx.lineWidth = 1;
     ctx.strokeRect(plotX + 0.5, plotY + 0.5, plotW - 1, plotH - 1);
 
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = theme.ink;
     ctx.font = "12px 'Source Sans 3', sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -407,7 +593,8 @@
     function mapY(y) { return oy + ((bounds.maxY - y) / spanY) * side; }
 
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, w, h);
     ctx.fillRect(ox, oy, side, side);
 
     var key = w + "x" + h + "@" + dpr;
@@ -417,7 +604,7 @@
       layer.height = Math.round(h * dpr);
       var g = layer.getContext("2d");
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.fillStyle = "#6f6f6f";
+      g.fillStyle = theme.dust;
       for (var i = 0; i < attractor.length; i++) {
         g.fillRect(mapX(attractor[i][0]), mapY(attractor[i][1]), 1.5, 1.5);
       }
@@ -436,7 +623,7 @@
     var sx = M.henon.stableDir[0];
     var sy = M.henon.stableDir[1];
     ctx.lineWidth = 1.25;
-    ctx.strokeStyle = "#000";
+    ctx.strokeStyle = theme.strong;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
     ctx.moveTo(mapX(M.henon.xF - HENON_HALF_S * sx), mapY(M.henon.yF - HENON_HALF_S * sy));
@@ -457,19 +644,230 @@
     var last = state.hist[state.hist.length - 1];
     ctx.beginPath();
     ctx.arc(mapX(last.x), mapY(last.y), 3.1, 0, Math.PI * 2);
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = theme.strong;
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = "#000";
+    ctx.strokeStyle = theme.line;
     ctx.lineWidth = 1;
     ctx.strokeRect(ox + 0.5, oy + 0.5, side - 1, side - 1);
+  }
+
+  function sampleRange(r0, r1, n) {
+    var cols = new Array(n);
+    for (var i = 0; i < n; i++) {
+      var r = r0 + (r1 - r0) * (i / (n - 1));
+      var portrait = M.logisticPortrait(r, 2500, 56, 2e-4);
+      cols[i] = { r: r, period: portrait.period, pts: portrait.pts };
+    }
+    return cols;
+  }
+
+  function ensureBifData() {
+    if (bifData) return;
+    bifData = {
+      full: sampleRange(M.muscle.rMin, M.muscle.rMax, 420),
+      zoom: sampleRange(M.muscle.zoomMin, M.muscle.zoomMax, 280)
+    };
+  }
+
+  function musclePanels(w, h) {
+    var padL = 36;
+    var padR = 10;
+    var padT = 12;
+    var padB = 18;
+    var gap = 26;
+    var plotW = Math.max(10, w - padL - padR);
+    var inner = Math.max(30, h - padT - padB - gap * 2);
+    var hBif = Math.round(inner * 0.36);
+    var hZoom = Math.round(inner * 0.24);
+    var hSer = inner - hBif - hZoom;
+    var bif = {
+      x: padL, y: padT, w: plotW, h: hBif,
+      r0: M.muscle.rMin, r1: M.muscle.rMax
+    };
+    var zoom = {
+      x: padL, y: bif.y + bif.h + gap, w: plotW, h: hZoom,
+      r0: M.muscle.zoomMin, r1: M.muscle.zoomMax
+    };
+    var series = {
+      x: padL, y: zoom.y + zoom.h + gap, w: plotW, h: hSer
+    };
+    return { bif: bif, zoom: zoom, series: series };
+  }
+
+  function periodColor(period) {
+    if (period === 1) return theme.ramp[1][0];
+    if (period === 2) return theme.ramp[2][1];
+    if (period === 3) return theme.ramp[3][0];
+    return theme.chaos;
+  }
+
+  function paintColumns(g, cols, panel) {
+    g.save();
+    g.beginPath();
+    g.rect(panel.x, panel.y, panel.w, panel.h);
+    g.clip();
+    for (var i = 0; i < cols.length; i++) {
+      var col = cols[i];
+      var x = panel.x + ((i + 0.5) / cols.length) * panel.w;
+      g.fillStyle = periodColor(col.period);
+      var pts = col.pts;
+      for (var k = 0; k < pts.length; k++) {
+        var v = pts[k];
+        if (v < 0 || v > 1) continue;
+        var y = panel.y + (1 - v) * panel.h;
+        g.fillRect(x, y, 1.45, 1.45);
+      }
+    }
+    g.restore();
+    g.strokeStyle = theme.line;
+    g.lineWidth = 1;
+    g.strokeRect(panel.x + 0.5, panel.y + 0.5, panel.w - 1, panel.h - 1);
+    g.fillStyle = theme.ink;
+    g.font = "12px 'Source Sans 3', sans-serif";
+    g.textAlign = "right";
+    g.textBaseline = "top";
+    g.fillText("1", panel.x - 6, panel.y + 3);
+    g.textBaseline = "bottom";
+    g.fillText("0", panel.x - 6, panel.y + panel.h - 3);
+    g.textBaseline = "top";
+    var labelY = panel.y + panel.h + 4;
+    g.textAlign = "left";
+    g.fillText(panel.r0.toFixed(2), panel.x, labelY);
+    g.textAlign = "center";
+    g.fillText(((panel.r0 + panel.r1) / 2).toFixed(2), panel.x + panel.w / 2, labelY);
+    g.textAlign = "right";
+    g.fillText(panel.r1.toFixed(2), panel.x + panel.w, labelY);
+  }
+
+  function ensureBifCache(w, h, dpr, panels) {
+    var key = w + "x" + h + "@" + dpr;
+    if (bifCache && bifKey === key) return;
+    var layer = document.createElement("canvas");
+    layer.width = Math.round(w * dpr);
+    layer.height = Math.round(h * dpr);
+    var g = layer.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = theme.bg;
+    g.fillRect(0, 0, w, h);
+    paintColumns(g, bifData.full, panels.bif);
+    paintColumns(g, bifData.zoom, panels.zoom);
+    drawWindowBracket(g, panels.bif);
+    bifCache = layer;
+    bifKey = key;
+  }
+
+  function drawWindowBracket(g, panel) {
+    var x0 = panel.x + ((M.muscle.zoomMin - panel.r0) / (panel.r1 - panel.r0)) * panel.w;
+    var x1 = panel.x + ((M.muscle.zoomMax - panel.r0) / (panel.r1 - panel.r0)) * panel.w;
+    g.strokeStyle = theme.strong;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x0, panel.y + 0.5);
+    g.lineTo(x1, panel.y + 0.5);
+    g.moveTo(x0, panel.y + 0.5);
+    g.lineTo(x0, panel.y + 8);
+    g.moveTo(x1, panel.y + 0.5);
+    g.lineTo(x1, panel.y + 8);
+    g.stroke();
+  }
+
+  function drawMarker(panel) {
+    if (state.r < panel.r0 || state.r > panel.r1) return;
+    var x = panel.x + ((state.r - panel.r0) / (panel.r1 - panel.r0)) * panel.w;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(x) + 0.5, panel.y);
+    ctx.lineTo(Math.round(x) + 0.5, panel.y + panel.h);
+    ctx.strokeStyle = theme.strong;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function drawMuscleSeries(panel) {
+    var hist = state.hist;
+    var start = Math.max(0, hist.length - WINDOW);
+    var view = hist.slice(start);
+    var n = view.length;
+    var portrait = currentPortrait();
+    var settled = liveSettled(portrait.period);
+    var colors = settled && portrait.period >= 1 && portrait.period <= 3 ? theme.ramp[portrait.period] : null;
+
+    function yOf(v) {
+      return panel.y + (1 - v) * panel.h;
+    }
+    function xOf(i) {
+      if (n <= 1) return panel.x;
+      return panel.x + (i / (n - 1)) * panel.w;
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(panel.x, panel.y, panel.w, panel.h);
+    ctx.clip();
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (var i = 0; i < n; i++) {
+      var px = xOf(i);
+      var py = yOf(view[i].x);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = colors && colors.length === 1 ? colors[0] : theme.strong;
+    ctx.stroke();
+    if (colors && colors.length > 1) {
+      for (var s = 0; s < n; s++) {
+        ctx.fillStyle = colors[view[s].iter % colors.length];
+        ctx.fillRect(xOf(s) - 2.1, yOf(view[s].x) - 2.1, 4.2, 4.2);
+      }
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = theme.line;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(panel.x + 0.5, panel.y + 0.5, panel.w - 1, panel.h - 1);
+    ctx.fillStyle = theme.ink;
+    ctx.font = "12px 'Source Sans 3', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillText("1", panel.x - 6, panel.y + 3);
+    ctx.textBaseline = "middle";
+    ctx.fillText("0.5", panel.x - 6, panel.y + panel.h / 2);
+    ctx.textBaseline = "bottom";
+    ctx.fillText("0", panel.x - 6, panel.y + panel.h - 3);
+    ctx.textBaseline = "top";
+    if (n) {
+      var labelY = panel.y + panel.h + 4;
+      ctx.textAlign = "left";
+      ctx.fillText(formatIter(view[0].iter), panel.x, labelY);
+      ctx.textAlign = "center";
+      ctx.fillText(formatIter(view[Math.floor((n - 1) / 2)].iter), panel.x + panel.w / 2, labelY);
+      ctx.textAlign = "right";
+      ctx.fillText(formatIter(view[n - 1].iter), panel.x + panel.w, labelY);
+    }
+  }
+
+  function drawMuscle(w, h, dpr) {
+    ensureBifData();
+    var panels = musclePanels(w, h);
+    muscleLayout = panels;
+    ensureBifCache(w, h, dpr, panels);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bifCache, 0, 0, w, h);
+    drawMarker(panels.bif);
+    drawMarker(panels.zoom);
+    drawMuscleSeries(panels.series);
   }
 
   function draw() {
     var size = cssSize();
     if (state.view === "logistic") drawLogistic(size.w, size.h);
-    else drawHenon(size.w, size.h, size.dpr);
+    else if (state.view === "henon") drawHenon(size.w, size.h, size.dpr);
+    else drawMuscle(size.w, size.h, size.dpr);
     updateReadout();
   }
 
@@ -506,7 +904,7 @@
   }
 
   function setControl(on) {
-    if (state.control === on) return;
+    if (state.view === "muscle" || state.control === on) return;
     state.control = on;
     remeasure();
     syncChrome();
@@ -519,12 +917,57 @@
     syncChrome();
   }
 
+  function setR(r) {
+    if (state.view !== "muscle") return;
+    r = quantizeR(r);
+    if (state.r === r) return;
+    state.r = r;
+    reset();
+    applyMuscleChrome();
+    dirty = true;
+  }
+
+  function eventR(ev) {
+    if (state.view !== "muscle" || !muscleLayout) return null;
+    var rect = plot.getBoundingClientRect();
+    var x = ev.clientX - rect.left;
+    var y = ev.clientY - rect.top;
+    var panels = [muscleLayout.bif, muscleLayout.zoom];
+    for (var i = 0; i < panels.length; i++) {
+      var p = panels[i];
+      if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) {
+        return p.r0 + ((x - p.x) / p.w) * (p.r1 - p.r0);
+      }
+    }
+    return null;
+  }
+
   viewLogistic.addEventListener("click", function () { setView("logistic"); });
   viewHenon.addEventListener("click", function () { setView("henon"); });
+  viewMuscle.addEventListener("click", function () { setView("muscle"); });
   controlOff.addEventListener("click", function () { setControl(false); });
   controlOn.addEventListener("click", function () { setControl(true); });
   period1.addEventListener("click", function () { setPeriod(1); });
   period2.addEventListener("click", function () { setPeriod(2); });
+  phase1.addEventListener("click", function () { setR(M.muscle.presets[1]); });
+  phase2.addEventListener("click", function () { setR(M.muscle.presets[2]); });
+  phase3.addEventListener("click", function () { setR(M.muscle.presets[3]); });
+  ramp1.addEventListener("click", function () { setR(M.muscle.presets[1]); });
+  ramp2.addEventListener("click", function () { setR(M.muscle.presets[2]); });
+  ramp3.addEventListener("click", function () { setR(M.muscle.presets[3]); });
+  rSlider.addEventListener("input", function () { setR(parseFloat(rSlider.value)); });
+  plot.addEventListener("click", function (ev) {
+    var r = eventR(ev);
+    if (r == null) return;
+    setR(r);
+  });
+  plot.addEventListener("mousemove", function (ev) {
+    if (state.view !== "muscle") {
+      plot.style.cursor = "";
+      return;
+    }
+    plot.style.cursor = eventR(ev) == null ? "" : "crosshair";
+  });
   btnRun.addEventListener("click", function () {
     if (!state.paused) return;
     state.paused = false;
@@ -549,8 +992,18 @@
   }
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { dirty = true; });
+    document.fonts.ready.then(function () {
+      bifKey = "";
+      cloud = null;
+      cloudKey = "";
+      dirty = true;
+    });
   }
+
+  rSlider.min = String(M.muscle.rMin);
+  rSlider.max = String(M.muscle.rMax);
+  rSlider.step = "0.001";
+  rSlider.value = String(state.r);
 
   reset();
   syncChrome();
