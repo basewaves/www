@@ -98,10 +98,27 @@
     return (el.value || "").trim();
   }
 
+  function mailtoHref(name, email, phoneNum, place, note, times) {
+    var body = [
+      "Baseline request",
+      "",
+      "Name: " + name,
+      "Email: " + email,
+      "Phone: " + (phoneNum || "(not given)"),
+      "Where: " + place,
+      "Preferred times: " + times,
+      "",
+      "What is going on:",
+      note
+    ].join("\n");
+    return "mailto:greg@basewaves.com?subject=" + encodeURIComponent("New Baseline request: " + name) + "&body=" + encodeURIComponent(body);
+  }
+
   function setupForm() {
     var form = document.getElementById("baseline-form");
     if (!form) return;
     var status = document.getElementById("baseline-status");
+    var submit = form.querySelector('button[type="submit"]');
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var name = fieldValue(form, "name");
@@ -122,23 +139,51 @@
         status.textContent = errors.join(" ");
         return;
       }
-      var body = [
-        "Baseline request",
-        "",
-        "Name: " + name,
-        "Email: " + email,
-        "Phone: " + (phoneNum || "(not given)"),
-        "Where: " + place,
-        "Preferred times: " + times,
-        "",
-        "What is going on:",
-        note
-      ].join("\n");
-      var href = "mailto:greg@basewaves.com?subject=" + encodeURIComponent("Baseline request from " + name) + "&body=" + encodeURIComponent(body);
+
+      var fallback = mailtoHref(name, email, phoneNum, place, note, times);
+      if (submit) submit.disabled = true;
       status.hidden = false;
       status.className = "ea-form-status";
-      status.textContent = "Your email app should open with this Baseline request addressed to greg@basewaves.com. If it does not, write to that address and include the same details.";
-      window.location.href = href;
+      status.textContent = "Sending your Baseline request…";
+
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: "e6364fe4-f11a-447e-bc1e-ee7231b74ad3",
+          subject: "New Baseline request: " + name,
+          from_name: "BASEWAVES website",
+          replyto: email,
+          email: email,
+          name: name,
+          phone: phoneNum || "(not given)",
+          place: place,
+          times: times,
+          note: note,
+          botcheck: false
+        })
+      }).then(function (res) {
+        return res.json().then(function (data) {
+          return { ok: res.ok, data: data };
+        });
+      }).then(function (result) {
+        if (result.ok && result.data && result.data.success) {
+          status.className = "ea-form-status";
+          status.textContent = "Thank you. Your Baseline request is with Greg. He will reply to the email you entered.";
+          form.reset();
+          return;
+        }
+        throw new Error((result.data && result.data.message) || "Web3Forms did not accept the request.");
+      }).catch(function () {
+        status.className = "ea-form-status ea-form-error";
+        status.textContent = "The request could not be sent from this page. Your email app should open with the same details addressed to greg@basewaves.com. If it does not, write to that address directly.";
+        window.location.href = fallback;
+      }).then(function () {
+        if (submit) submit.disabled = false;
+      });
     });
   }
 

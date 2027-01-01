@@ -190,6 +190,8 @@ body {
 .ea-form .ea-choice { display: flex; flex-wrap: wrap; gap: 12px 20px; }
 .ea-form .ea-choice label { display: flex; align-items: center; gap: 8px; letter-spacing: 0.04em; text-transform: none; font-weight: 400; font-size: 16px; color: #F4EFE6; }
 .ea-form .ea-choice input { width: 18px; height: 18px; }
+.ea-botcheck { display: none; }
+.ea-form button[disabled] { opacity: 0.7; cursor: wait; }
 .ea-form-note { margin: 0; font-size: 14px; line-height: 1.5; color: #CFC5B7; }
 .ea-form-status { margin: 0; font-size: 16px; line-height: 1.55; color: #FFF6E4; }
 .ea-form-status[hidden] { display: none; }

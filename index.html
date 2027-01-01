@@ -303,7 +303,10 @@
           <div class="ea-form-wrap">
             <h3 class="ea-h2" style="font-size:clamp(28px,3vw,40px);text-align:center">Request a Baseline</h3>
             <p class="ea-form-note" style="text-align:center;margin-bottom:22px">Tell Greg how to reach you. This note goes to greg@basewaves.com.</p>
-            <form class="ea-form" id="baseline-form" action="mailto:greg@basewaves.com" method="post" enctype="text/plain">
+            <form class="ea-form" id="baseline-form" action="https://api.web3forms.com/submit" method="post">
+              <input type="hidden" name="access_key" value="e6364fe4-f11a-447e-bc1e-ee7231b74ad3">
+              <input type="hidden" name="from_name" value="BASEWAVES website">
+              <input type="checkbox" name="botcheck" class="ea-botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
               <label>Name
                 <input name="name" type="text" autocomplete="name" required>
               </label>
