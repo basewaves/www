@@ -1,118 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BASEWAVES Icons Preview</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #0E1220;
-    color: #E8E3FF;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: 40px;
-  }
-  h1 {
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: 28px;
-    margin-bottom: 8px;
-    color: #58FCC8;
-  }
-  .subtitle {
-    color: #9994B8;
-    font-size: 14px;
-    margin-bottom: 48px;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 32px;
-    max-width: 1200px;
-  }
-  .icon-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    padding: 24px;
-    border: 1px solid rgba(88, 252, 200, 0.1);
-    border-radius: 12px;
-    background: rgba(88, 252, 200, 0.02);
-    transition: background 0.2s;
-  }
-  .icon-card:hover {
-    background: rgba(88, 252, 200, 0.06);
-  }
-  .icon-display {
-    width: 48px;
-    height: 48px;
-  }
-  .icon-display-large {
-    width: 80px;
-    height: 80px;
-    opacity: 0.5;
-  }
-  .icon-name {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: #58FCC8;
-    opacity: 0.8;
-  }
-  .icon-label {
-    font-size: 13px;
-    color: #9994B8;
-    text-align: center;
-    line-height: 1.4;
-  }
-  .sizes {
-    display: flex;
-    align-items: flex-end;
-    gap: 16px;
-    margin-top: 4px;
-  }
-  .size-label {
-    font-size: 10px;
-    color: #5A5672;
-    text-align: center;
-  }
-  .progression-section {
-    margin-top: 64px;
-    padding-top: 48px;
-    border-top: 1px solid rgba(88, 252, 200, 0.1);
-  }
-  .progression-section h2 {
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: 20px;
-    color: #E8E3FF;
-    margin-bottom: 24px;
-  }
-  .progression-row {
-    display: flex;
-    align-items: center;
-    gap: 48px;
-    justify-content: center;
-    padding: 32px;
-  }
-  .progression-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-  .arrow {
-    color: #5A5672;
-    font-size: 24px;
-  }
-  .progression-label {
-    font-size: 12px;
-    color: #9994B8;
-  }
-  .size-32 { width: 32px; height: 32px; }
-  .size-48 { width: 48px; height: 48px; }
-  .size-80 { width: 80px; height: 80px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BASEWAVES Icons Preview</title>
+  <meta name="description" content="Internal preview of BASEWAVES icon drawings.">
+  <link rel="canonical" href="https://basewaves.com/assets/basewaves-icons/preview.html">
+  <meta property="og:title" content="BASEWAVES Icons Preview">
+  <meta property="og:description" content="Internal preview of BASEWAVES icon drawings.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://basewaves.com/assets/basewaves-icons/preview.html">
+  <meta property="og:image" content="https://basewaves.com/media/flagship/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BASEWAVES Icons Preview">
+  <meta name="twitter:description" content="Internal preview of BASEWAVES icon drawings.">
+  <meta name="twitter:image" content="https://basewaves.com/media/flagship/og.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/flagship.css">
 </head>
 <body>
+  <a class="ea-skip" href="#main">Skip to content</a>
+  <div class="ea" id="top">
+    <canvas class="ea-thread" aria-hidden="true"></canvas>
+    <header class="ea-top">
+      <div class="ea-wrap ea-top-in">
+        <a class="ea-logo" href="/" aria-label="BASEWAVES">
+          <img src="/media/flagship/logo-hw.png" alt="BASEWAVES" width="113" height="22">
+        </a>
+        <nav class="ea-nav" id="primary-nav" aria-label="Primary">
+          <a href="/#shift">The shift</a>
+          <a href="/#how">How it works</a>
+          <a href="/wavelength/">Wavelength</a>
+          <a href="/signals/">Signals</a>
+          <a href="/#greg">Greg</a>
+          <a href="/#first-session">First session</a>
+        </nav>
+        <div class="ea-top-actions">
+          <button class="ea-menu-btn" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+          <a class="ea-btn" href="/#baseline">Baseline</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="ea-read" id="main">
+      <div class="ea-wrap">
+        
   <h1>BASEWAVES Icon Set</h1>
   <p class="subtitle">10 monoline pictograms — stroke-only, #58FCC8, 48×48 viewBox</p>
 
@@ -238,5 +174,29 @@
       </div>
     </div>
   </div>
+
+      </div>
+    </main>
+
+    <footer class="ea-foot-wrap">
+      <div class="ea-wrap ea-foot">
+        <span>BASEWAVES · Austin, TX</span>
+        <nav class="ea-foot-links" aria-label="Footer">
+          <a href="/#shift">The shift</a>
+          <a href="/#how">How it works</a>
+          <a href="/wavelength/">Wavelength</a>
+          <a href="/signals/">Signals</a>
+          <a href="/origin/">Origin</a>
+          <a href="/portal/">Portal</a>
+          <a href="/demos/small-nudges/">Small Nudges</a>
+          <a href="/#baseline">Baseline</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+  <script src="/js/art-core.js" defer></script>
+  <script src="/js/art.js" defer></script>
+  <script src="/js/site.js" defer></script>
+  
 </body>
 </html>
