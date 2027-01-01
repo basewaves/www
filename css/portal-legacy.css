@@ -392,6 +392,10 @@
 
 /* Flagship remap. Copy is unchanged; only the old blue/turquoise chrome is retinted. */
 body, .ea-portal { background: #1E1B18; color: #F4EFE6; font-family: "BW Body", "Helvetica Neue", Inter, sans-serif; }
-.ea-portal h1, .ea-portal h2, .ea-portal .entry-title { font-family: "BW Editorial", Palatino, Georgia, serif; color: #FFF6E4; }
+.ea-portal h1, .ea-portal h2, .ea-portal .entry-title { font-family: "BW Editorial", Palatino, Georgia, serif; color: #FFF6E4; overflow-wrap: normal; word-break: normal; hyphens: none; }
+@media (max-width: 430px) {
+  .ea-portal .entry-title { font-size: clamp(32px, 9vw, 40px); letter-spacing: 0.04em; }
+  .ea-portal .zone-title h2 { font-size: clamp(26px, 7vw, 32px); letter-spacing: 0.02em; }
+}
 .ea-portal { --base-blue: #1E1B18; --deep-blue: #171412; --lighter-blue: #171412; --primary-text: #FFF6E4; --secondary-text: #DFD6C9; --dim-text: #CFC5B7; --turquoise: #C6A15A; --coral: #86CFC4; }
 .site-nav, .nav-overlay, .scroll-counter-wrap, .starfield { display: none !important; }
