@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://basewaves.com/sitemap.xml
