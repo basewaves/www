@@ -38,6 +38,10 @@ build/
 *.ai
 *.aep
 
+# Flagship loops are compressed for the static site
+!media/flagship/*.mp4
+!media/flagship/*.webm
+
 # Local env / secrets — never commit
 .env
 .env.*
