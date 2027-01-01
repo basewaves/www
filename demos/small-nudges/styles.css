@@ -58,19 +58,19 @@
 
 :root {
   color-scheme: dark;
-  --serif: "Source Serif 4", "Liberation Serif", Georgia, "Times New Roman", serif;
-  --sans: "Source Sans 3", "Liberation Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --bg: #000000;
-  --panel: #101010;
-  --ink: #f0f0ec;
-  --ink-strong: #ffffff;
-  --muted: #c6c6be;
+  --serif: "BW Editorial", "Iowan Old Style", Palatino, Georgia, serif;
+  --sans: "BW Body", "Helvetica Neue", Inter, system-ui, sans-serif;
+  --bg: #1E1B18;
+  --panel: #171412;
+  --ink: #F4EFE6;
+  --ink-strong: #FFF6E4;
+  --muted: #DFD6C9;
   --line: #e4e4de;
   --band: rgba(240, 240, 236, 0.35);
   --dust: #9a9a94;
   --chaos: #5c5c58;
-  --press: #f0f0ec;
-  --press-ink: #000000;
+  --press: #C6A15A;
+  --press-ink: #1E1B18;
   --disabled-ink: #a3a39c;
   --disabled-line: #6e6e68;
   --hover: #1c1c1c;
