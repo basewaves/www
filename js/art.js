@@ -101,7 +101,7 @@
         ctx.beginPath();
         ctx.moveTo(cx, 16);
         ctx.lineTo(cx, cssH - 16);
-        ctx.strokeStyle = "rgba(255,246,228,0.14)";
+        ctx.strokeStyle = "rgba(245,240,230,0.14)";
         ctx.lineWidth = 1;
         ctx.stroke();
         var stations = [0.07, 0.22, 0.37, 0.52, 0.67, 0.81, 0.94];
@@ -110,7 +110,7 @@
           var active = prog >= s - 0.04;
           ctx.beginPath();
           ctx.arc(cx, s * cssH, active ? 2.9 : 1.9, 0, Math.PI * 2);
-          ctx.fillStyle = active ? "rgba(198,161,90,0.92)" : "rgba(255,246,228,0.32)";
+          ctx.fillStyle = active ? "rgba(107,140,255,0.92)" : "rgba(245,240,230,0.32)";
           ctx.fill();
         }
         var len = Math.max(24, cssH * prog);
@@ -122,7 +122,7 @@
           if (y === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = "rgba(198,161,90,0.88)";
+        ctx.strokeStyle = "rgba(107,140,255,0.88)";
         ctx.lineWidth = 1.7;
         ctx.stroke();
       } else {
@@ -130,7 +130,7 @@
         ctx.beginPath();
         ctx.moveTo(12, cy);
         ctx.lineTo(cssW - 12, cy);
-        ctx.strokeStyle = "rgba(255,246,228,0.14)";
+        ctx.strokeStyle = "rgba(245,240,230,0.14)";
         ctx.lineWidth = 1;
         ctx.stroke();
         var mlen = Math.max(24, cssW * prog);
@@ -141,7 +141,7 @@
           if (x2 === 0) ctx.moveTo(x2, y2);
           else ctx.lineTo(x2, y2);
         }
-        ctx.strokeStyle = "rgba(134,207,196,0.88)";
+        ctx.strokeStyle = "rgba(107,140,255,0.88)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }

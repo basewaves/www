@@ -116,11 +116,11 @@
   .scroll-counter-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 50; }
   .scroll-indicator { font-family: 'Space Mono', monospace; font-size: 14px; color: var(--dim-text); letter-spacing: 0.1em; }
 
-body, .ea-origin { background: #1E1B18; color: #F4EFE6; font-family: "BW Body", "Helvetica Neue", Inter, sans-serif; }
-.ea-origin h1, .ea-origin h2, .ea-origin .hero-headline, .ea-origin .zone-headline { font-family: "BW Editorial", Palatino, Georgia, serif; color: #FFF6E4; overflow-wrap: normal; word-break: normal; hyphens: none; }
+body, .ea-origin { background: #101010; color: #DDDDD9; font-family: "BW Body", "Helvetica Neue", Inter, sans-serif; }
+.ea-origin h1, .ea-origin h2, .ea-origin .hero-headline, .ea-origin .zone-headline { font-family: "BW Editorial", Palatino, Georgia, serif; color: #F5F0E6; overflow-wrap: normal; word-break: normal; hyphens: none; }
 @media (max-width: 430px) {
   .ea-origin .hero-headline { font-size: clamp(30px, 8vw, 40px); letter-spacing: 0.02em; }
   .ea-origin .zone-headline { font-size: clamp(26px, 7vw, 32px); letter-spacing: 0.02em; }
 }
-.ea-origin { --base-blue: #1E1B18; --deep-blue: #171412; --lighter-blue: #171412; --primary-text: #FFF6E4; --secondary-text: #DFD6C9; --dim-text: #CFC5B7; --turquoise: #C6A15A; --coral: #86CFC4; }
+.ea-origin { --base-blue: #101010; --deep-blue: #1C1C1C; --lighter-blue: #1C1C1C; --primary-text: #F5F0E6; --secondary-text: #DDDDD9; --dim-text: #B0B0B0; --turquoise: #6B8CFF; --coral: #6B8CFF; }
 .site-nav, .nav-overlay, .scroll-counter-wrap, .starfield { display: none !important; }

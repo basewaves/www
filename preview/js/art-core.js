@@ -35,15 +35,15 @@ var BWArtCore = (() => {
     viewProgress: () => viewProgress
   });
   var PAL = {
-    cream: [255, 246, 228],
-    warmWhite: [244, 239, 230],
-    gold: [198, 161, 90],
-    champagne: [184, 148, 82],
-    aqua: [134, 207, 196],
-    teal: [58, 138, 132],
-    plum: [201, 163, 176],
-    orchid: [156, 112, 124],
-    ink: [30, 27, 24]
+    cream: [245, 240, 230],
+    warmWhite: [221, 221, 217],
+    gold: [107, 140, 255],
+    champagne: [208, 208, 208],
+    aqua: [179, 179, 179],
+    teal: [107, 140, 255],
+    plum: [176, 176, 176],
+    orchid: [179, 179, 179],
+    ink: [16, 16, 16]
   };
   function rgba(c, a) {
     return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + a + ")";
@@ -393,7 +393,7 @@ var BWArtCore = (() => {
     return { topX: cx + sway, topY, midX: cx + sway * 0.45, midY };
   }
   function drawEyeListen(ctx, w, h, now, _mobile, m) {
-    ground(ctx, w, h, "#132226");
+    ground(ctx, w, h, "#1C1C1C");
     const c = masterClock(now, m);
     const cx = w * 0.5;
     const cy = h * 0.5;
@@ -448,7 +448,7 @@ var BWArtCore = (() => {
     grain(ctx, w, h, 0.03);
   }
   function drawOrbBurst(ctx, w, h, now, mobile, m) {
-    ground(ctx, w, h, "#0F2D30");
+    ground(ctx, w, h, "#262626");
     const c = masterClock(now, m);
     const cx = w * 0.5;
     const cy = h * 0.5;
@@ -488,7 +488,7 @@ var BWArtCore = (() => {
     grain(ctx, w, h, 0.03);
   }
   function drawStageRead(ctx, w, h, now, _mobile, m) {
-    ground(ctx, w, h, "#0C3A3E");
+    ground(ctx, w, h, "#1C1C1C");
     const c = masterClock(now, m);
     const minD = Math.min(w, h);
     const tune = m.reduced ? 0.72 : smoothstep(0.08, 0.85, c.breath);
@@ -537,7 +537,7 @@ var BWArtCore = (() => {
     grain(ctx, w, h, 0.03);
   }
   function drawStageExplore(ctx, w, h, now, _mobile, m) {
-    ground(ctx, w, h, "#262018");
+    ground(ctx, w, h, "#262626");
     const c = masterClock(now, m);
     const minD = Math.min(w, h);
     const cx = w * 0.5;
@@ -573,7 +573,7 @@ var BWArtCore = (() => {
     grain(ctx, w, h, 0.03);
   }
   function drawStageRhythm(ctx, w, h, now, _mobile, m) {
-    ground(ctx, w, h, "#331D3A");
+    ground(ctx, w, h, "#1C1C1C");
     const c = masterClock(now, m);
     const minD = Math.min(w, h);
     const cx = w * 0.5;
@@ -673,7 +673,7 @@ var BWArtCore = (() => {
     });
   }
   function drawWaveEvolve(ctx, w, h, now, mobile, m) {
-    ground(ctx, w, h, "#0F2D30");
+    ground(ctx, w, h, "#262626");
     const c = masterClock(now, m);
     const sec = document.getElementById("wavelength");
     let e = 1;
@@ -767,7 +767,7 @@ var BWArtCore = (() => {
   }
   var phaseLockBorn = 0;
   function drawPhaseLock(ctx, w, h, now, mobile, m) {
-    ground(ctx, w, h, "#0F2D30");
+    ground(ctx, w, h, "#262626");
     const c = masterClock(now, m);
     const stage = document.querySelector(".ea-wpage-stage");
     let scrollSettle = 0;

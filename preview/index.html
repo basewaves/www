@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="/media/flagship/hero-poster.webp" type="image/webp" media="(min-width: 601px)">
-  <link rel="preload" as="image" href="/media/flagship/hero-poster-390.webp" type="image/webp" media="(max-width: 600px)">
+  <link rel="preload" as="image" href="/media/flagship/hero-arm.webp" type="image/webp" media="(min-width: 601px)">
+  <link rel="preload" as="image" href="/media/flagship/hero-arm-780.webp" type="image/webp" media="(max-width: 600px)">
   <link rel="stylesheet" href="/css/flagship.css">
 </head>
 <body>
@@ -54,14 +54,13 @@
       <section class="ea-hero">
         <div class="ea-hero-img">
           <picture>
-            <source media="(max-width: 600px)" srcset="/media/flagship/hero-poster-390.webp" type="image/webp">
-            <source media="(max-width: 600px)" srcset="/media/flagship/hero-poster-390.jpg" type="image/jpeg">
-            <source srcset="/media/flagship/hero-poster.webp" type="image/webp">
-            <img src="/media/flagship/hero-poster.jpg" alt="Upright brass dumbbell hovering above dark water, sending golden rings outward" width="1600" height="900" fetchpriority="high">
+            <source media="(max-width: 600px)" srcset="/media/flagship/hero-arm-780.webp" type="image/webp">
+            <source media="(max-width: 600px)" srcset="/media/flagship/hero-arm-780.jpg" type="image/jpeg">
+            <source srcset="/media/flagship/hero-arm.webp" type="image/webp">
+            <img src="/media/flagship/hero-arm.jpg" alt="Artwork: a forearm and hand holding a vertical dumbbell, with glowing blue lines along the arm and flat elliptical blue rings around the grip." width="1600" height="900" fetchpriority="high">
           </picture>
-          <video data-loop="hero" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <figcaption class="ea-cap ea-hero-cap">Artwork</figcaption>
         </div>
-        <div class="ea-hero-scrim" aria-hidden="true"></div>
         <div class="ea-wrap">
           <div class="ea-hero-content">
             <p class="ea-kicker">Austin · In person or remote</p>
@@ -129,6 +128,13 @@
             </p>
           </div>
         </div>
+        <figure class="ea-curl-art">
+          <picture>
+            <source media="(max-width: 600px)" srcset="/media/flagship/curl-art-780.webp" type="image/webp">
+            <img src="/media/flagship/curl-art.webp" alt="Artwork of a generic athlete curling a dumbbell, with glowing blue lines along the arm. Not a photograph of Greg Lutcavage." width="1600" height="900" loading="lazy">
+          </picture>
+          <figcaption class="ea-cap">Artwork</figcaption>
+        </figure>
         <div class="ea-burst-stage">
           <canvas class="ea-burst-art" data-art="orbBurst" aria-hidden="true"></canvas>
         </div>
@@ -318,7 +324,7 @@
                 <input name="phone" type="tel" autocomplete="tel">
               </label>
               <fieldset style="border:0;margin:0;padding:0">
-                <legend style="font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#E5DCD0;margin-bottom:8px">Where</legend>
+                <legend style="font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#DDDDD9;margin-bottom:8px">Where</legend>
                 <div class="ea-choice">
                   <label><input type="radio" name="place" value="In person in Austin" required> In person in Austin</label>
                   <label><input type="radio" name="place" value="Remote"> Remote</label>
